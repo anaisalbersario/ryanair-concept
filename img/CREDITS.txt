@@ -1,0 +1,15 @@
+dublin: « Dubln - River Liffey with Ha'Penny Bridge in distance.jpg » — P. Hughes — CC BY 4.0
+barcelone: « Barcelona desde el Parque Güell.JPG » — Jcca76 — CC BY-SA 4.0
+lisbonne: « Lisbon Alfama Sao Vicente Pantheon from Sao Jorge Castle, 20250604 1714 9406.jpg » — Jakub Hałun — CC BY 4.0
+hublot: « Airplane wing sky and clouds.jpg » — Tobias1984 — CC BY-SA 3.0
+couloir: « Interior Ryanair.jpeg » — Robot8A — CC BY-SA 4.0
+milieu: « Seats and tray tables.jpg » — Douglas Perkins — CC BY 4.0
+xl: « Exit Row seating.jpg » — Douglas Perkins — CC BY 4.0
+Source : Wikimedia Commons
+tokyo: « Tokyo - Sunset Skyline.jpg » — Fred Cherrygarden — CC BY-SA 4.0
+globe: globe.gl 2.27.2 — Vasco Asturiano — MIT
+earth-night / night-sky: NASA (Black Marble) via three-globe — domaine public / MIT
+sat-dublin: « Dublin, Ireland ESA24382436 » — contient des données Copernicus Sentinel modifiées, traitées par l'ESA — CC BY-SA 3.0 IGO
+sat-barcelone: « Barcelona by Sentinel-2, 2020-05-22 » — contient des données Copernicus Sentinel modifiées (ESA) — CC BY-SA 3.0 IGO
+sat-lisbonne: « Lisbon, Portugal ESA24382662 » — contient des données Copernicus Sentinel modifiées, traitées par l'ESA — CC BY-SA 3.0 IGO
+sat-tokyo: « Tokyo 2016 07 07 (33597397906) » — Wikimedia Commons, Flickr — CC BY 2.0
