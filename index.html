@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ryanair — nouveau parcours (concept étudiant)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+@property --stub{syntax:'<length>';inherits:true;initial-value:56px}
+:root{
+  --blue:#073590;--blue-2:#0A44B5;--yellow:#F1C933;--yellow-h:#E4B91E;--yellow-a:#CDA30F;
+  --ink:#1A1A2E;--grey-50:#F8F9FB;--grey-100:#F4F5F8;--grey-200:#E4E6EB;--grey-300:#D1D4DB;--grey-500:#8C919E;--grey-600:#5F6472;
+  --error:#D93025;--success:#1E8E3E;--white:#fff;--accent:#169B62;
+  --radius:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--grey-100);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:0 32px}
+
+/* header */
+header.top{background:var(--blue);color:#fff}
+header.top .wrap{display:flex;align-items:center;gap:28px;height:64px}
+.logo{font-weight:700;font-size:22px;letter-spacing:.06em;display:flex;align-items:center;gap:8px}
+.logo svg{width:26px;height:26px}
+.status{margin-left:auto;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.12);border-radius:999px;padding:6px 14px 6px 10px;font-size:13px;font-weight:500}
+.status .dot{width:8px;height:8px;border-radius:50%;background:var(--yellow);box-shadow:0 0 0 0 rgba(241,201,51,.7);animation:pulse 1.8s infinite}
+.status b{font-weight:600}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(241,201,51,0)}100%{box-shadow:0 0 0 0 rgba(241,201,51,0)}}
+.navl{display:flex;gap:22px;font-size:14px;opacity:.9}
+.tag{font-size:11px;background:var(--yellow);color:var(--ink);padding:2px 8px;border-radius:6px;font-weight:600}
+
+/* frise */
+.frise{background:#fff;border-bottom:1px solid var(--grey-200)}
+.frise .wrap{position:relative;padding-top:14px;padding-bottom:14px}
+.steps{display:flex;justify-content:space-between;position:relative;z-index:1}
+.step{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--grey-500);background:#fff;padding-right:8px;border:0;background:#fff;cursor:default}
+.step .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px;background:var(--grey-100);border:1px solid var(--grey-300);transition:all .3s}
+.step.done{color:var(--ink);cursor:pointer}
+.step.done .n{background:var(--success);border-color:var(--success);color:#fff}
+.step.done:hover span{text-decoration:underline}
+.step.cur{color:var(--blue);font-weight:700}
+.step.cur .n{background:var(--blue);border-color:var(--blue);color:#fff}
+.track{position:absolute;left:46px;right:46px;top:50%;border-top:2px dotted var(--grey-300);z-index:0}
+.track .fill{position:absolute;left:0;top:-2px;height:2px;background:var(--success);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.plane{position:absolute;top:-13px;transform:translateX(-50%);transition:left .6s cubic-bezier(.2,.8,.2,1);z-index:2;color:var(--blue);background:#fff;border-radius:50%;padding:2px}
+.plane svg{width:20px;height:20px;display:block;transform:rotate(45deg)}
+
+/* banner destination */
+.banner{position:relative;height:170px;background:#223 center/cover no-repeat;color:#fff;overflow:hidden;transition:background-image .5s}
+.banner::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,30,80,.88) 0%,rgba(7,30,80,.55) 45%,rgba(7,30,80,.1) 100%)}
+.banner::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--flag,var(--accent))}
+.banner .wrap{position:relative;height:100%;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.banner h2{margin:0;font-size:28px;font-weight:700;display:flex;align-items:center;gap:10px}
+.banner .hello{font-size:15px;opacity:.95}
+.banner .hello i{opacity:.7}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.chip{background:rgba(255,255,255,.14);backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:4px 12px;font-size:12.5px}
+
+/* layout */
+main{padding:32px 0 64px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:32px;align-items:start}
+.grid.solo{grid-template-columns:minmax(0,1fr)}
+h1.t{font-size:30px;margin:0 0 6px;font-weight:700}
+p.sub{margin:0 0 22px;color:var(--grey-600)}
+.card{background:#fff;border:1px solid var(--grey-200);border-radius:var(--radius);padding:24px}
+.card+.card{margin-top:18px}
+.card h3{margin:0 0 14px;font-size:17px;color:var(--blue)}
+.row{display:flex;gap:14px}
+.row>*{flex:1;min-width:0}
+.muted{color:var(--grey-600);font-size:13px}
+.fade{animation:fadeIn .35s ease-out}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* boarding-pass button */
+.bp{--stub:56px;--notch:#fff;position:relative;display:flex;align-items:stretch;min-height:52px;border:0;border-radius:10px;background:var(--yellow);color:var(--ink);font-weight:600;font-size:16px;cursor:pointer;padding:0;text-align:left;transition:--stub .25s ease,background .2s,box-shadow .2s,transform .1s;width:100%}
+.bp .lbl{flex:1;padding:14px 20px;display:flex;align-items:center;gap:8px}
+.bp .lbl small{font-weight:500;font-size:12px;color:var(--grey-600)}
+.bp .stub{width:var(--stub);background:var(--blue);border-left:2px dashed rgba(255,255,255,.9);border-radius:0 10px 10px 0;display:grid;place-items:center;color:#fff;overflow:hidden}
+.bp .stub svg{width:22px;height:22px;transition:transform .25s ease}
+.bp::before,.bp::after{content:"";position:absolute;right:calc(var(--stub) - 7px);width:12px;height:12px;border-radius:50%;background:var(--notch)}
+.bp::before{top:-6px}.bp::after{bottom:-6px}
+.bp:hover{--stub:72px;background:var(--yellow-h);box-shadow:0 6px 16px rgba(7,53,144,.28)}
+.bp:hover .stub svg{transform:translateX(5px) rotate(-8deg)}
+.bp:active{transform:translateY(2px);background:var(--yellow-a);box-shadow:inset 0 3px 6px rgba(26,26,46,.3)}
+.bp:focus-visible{outline:2px dashed var(--blue);outline-offset:4px}
+.bp .stamp{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transform:scale(1.6) rotate(-14deg)}
+.bp.stamped .stub svg{opacity:0}
+.bp.stamped .stamp{animation:stamp .5s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes stamp{to{opacity:1;transform:scale(1) rotate(-14deg)}}
+.bp[disabled]{background:var(--grey-100);color:var(--grey-500);cursor:not-allowed;box-shadow:none;transform:none;--stub:56px}
+.bp[disabled] .stub{background:var(--grey-300);border-left-color:#fff}
+.bp[disabled] .stub svg{transform:none}
+.bp.loading{--stub:96px;pointer-events:none}
+.bp.loading .fly{position:relative;width:70px;height:22px}
+.bp.loading .fly i{position:absolute;top:10px;width:4px;height:4px;border-radius:50%;background:#fff;opacity:.8}
+.bp.loading .fly svg{position:absolute;top:0;left:0;color:var(--yellow);animation:fly 1s linear infinite}
+@keyframes fly{from{left:-4px}to{left:52px}}
+.bp.sec{background:#fff;color:var(--blue);border:2px dashed var(--blue);min-height:48px}
+.bp.sec::before,.bp.sec::after{display:none}
+.bp.sec .lbl{justify-content:center}
+.bp.sec:hover{background:#F2F5FC;box-shadow:none}
+.btn-auto{width:auto;min-width:280px}
+
+/* fields */
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:13px;font-weight:600}
+.field .box{position:relative}
+.field input,.field select{width:100%;height:50px;border:1px solid var(--grey-300);border-radius:10px;padding:0 42px 0 14px;background:#fff;font-size:15px;transition:border-color .2s,box-shadow .2s}
+.field input:hover{border-color:var(--ink)}
+.field input:focus{outline:none;border:2px solid var(--blue);padding-left:13px}
+.field .help{font-size:12px;color:var(--grey-600);min-height:16px}
+.field.err input{border:2px solid var(--error);padding-left:13px}
+.field.err .help{color:var(--error)}
+.field.ok input{border:2px solid var(--success);padding-left:13px}
+.field.ok .help{color:var(--success)}
+.field .ic{position:absolute;right:14px;top:50%;transform:translateY(-50%) scale(0);transition:transform .25s cubic-bezier(.2,1.4,.4,1);font-weight:700}
+.field.ok .ic{transform:translateY(-50%) scale(1);color:var(--success)}
+.field.err .ic{transform:translateY(-50%) scale(1);color:var(--error)}
+.field input[readonly]{background:var(--grey-50);color:var(--ink);padding-right:12px}
+.search{display:grid;grid-template-columns:1.2fr 1fr 1.2fr .8fr 1.1fr;gap:14px;align-items:end}
+.search .bp .lbl{white-space:nowrap}
+.shake{animation:shake .3s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+
+/* option cards */
+.opts{display:grid;gap:12px}
+.opts.c2{grid-template-columns:1fr 1fr}.opts.c3{grid-template-columns:repeat(3,1fr)}
+.opt{position:relative;display:flex;gap:12px;align-items:flex-start;border:1px solid var(--grey-300);border-radius:10px;padding:16px;cursor:pointer;background:#fff;transition:border-color .2s,background .2s,transform .15s}
+.opt:hover{border-color:var(--blue);transform:translateY(-1px)}
+.opt input{position:absolute;opacity:0}
+.opt .radio{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--grey-500);margin-top:2px;transition:all .2s;background:#fff}
+.opt .tx{flex:1}
+.opt .tt{font-weight:600}
+.opt .ss{font-size:13px;color:var(--grey-600)}
+.opt .pr{font-weight:700;white-space:nowrap}
+.opt:has(input:checked){border:2px solid var(--blue);padding:15px;background:#F3F6FD}
+.opt:has(input:checked) .radio{border:6px solid var(--blue)}
+.opt:has(input:focus-visible){outline:2px dashed var(--blue);outline-offset:3px}
+.fare{flex-direction:column;gap:8px}
+.fare .big{font-size:26px;font-weight:700;color:var(--blue)}
+.fare ul{margin:4px 0 0;padding:0;list-style:none;font-size:13px;color:var(--grey-600)}
+.fare li{padding:2px 0}
+.fare li::before{content:"✓ ";color:var(--success);font-weight:700}
+.fare .head{display:flex;align-items:center;gap:10px;width:100%}
+
+/* destinations step 1 */
+.hero{position:relative;min-height:calc(100vh - 64px - 59px);background:#123 center/cover no-repeat;display:flex;align-items:center;transition:background-image .6s}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,30,80,.35),rgba(7,30,80,.75))}
+.hero .wrap{position:relative;width:100%}
+.hero h1{color:#fff;font-size:40px;margin:0 0 6px}
+.hero .lead{color:#fff;opacity:.9;margin:0 0 24px;font-size:17px}
+.dests{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.dest{position:relative;height:120px;border-radius:10px;overflow:hidden;cursor:pointer;background:center/cover;border:3px solid transparent;transition:transform .2s,border-color .2s;color:#fff}
+.dest::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.7))}
+.dest:hover{transform:translateY(-3px)}
+.dest input{position:absolute;opacity:0}
+.dest .in{position:absolute;left:12px;right:12px;bottom:10px;display:flex;justify-content:space-between;align-items:flex-end}
+.dest .c{font-weight:700;font-size:18px}
+.dest .p{font-size:12px}
+.dest .p b{font-size:15px}
+.dest:has(input:checked){border-color:var(--yellow)}
+.dest:has(input:focus-visible){outline:2px dashed #fff;outline-offset:3px}
+
+/* recap */
+.recap{position:sticky;top:20px}
+.recap .card{padding:20px}
+.recap .trip{font-size:13px;color:var(--grey-600);margin-bottom:12px}
+.recap .lines{border-top:1px solid var(--grey-200);border-bottom:1px solid var(--grey-200);padding:10px 0;margin-bottom:12px;font-size:14px}
+.recap .line{display:flex;justify-content:space-between;gap:8px;padding:4px 0;align-items:center}
+.recap .line.new{animation:slideIn .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes slideIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+.recap .line button{border:0;background:none;color:var(--grey-500);cursor:pointer;font-size:16px;line-height:1;padding:0 2px}
+.recap .line button:hover{color:var(--error)}
+.total{font-size:32px;font-weight:700;color:var(--blue);transition:color .3s;font-variant-numeric:tabular-nums}
+.total.up{color:var(--success)}
+.delta{font-size:12px;color:var(--grey-600);min-height:16px;margin-bottom:14px}
+.recap .note{font-size:12px;color:var(--grey-600);margin:4px 0 14px}
+.reason{font-size:12px;color:var(--grey-600);margin-top:8px;text-align:center}
+
+/* flights */
+.days{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:16px}
+.day{border:1px solid var(--grey-300);background:#fff;border-radius:10px;padding:10px;text-align:center;cursor:pointer;font-size:13px}
+.day b{display:block;font-size:15px;color:var(--blue)}
+.day.on{border:2px solid var(--blue);background:#F3F6FD}
+.flight{display:flex;align-items:center;gap:24px}
+.flight .time{font-size:24px;font-weight:700}
+.flight .ap{font-size:12px;color:var(--grey-600)}
+.flight .line{flex:1;text-align:center;font-size:12px;color:var(--grey-600);border-bottom:2px dotted var(--grey-300);padding-bottom:6px;position:relative}
+
+/* seat map */
+.seatwrap{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:start}
+.cabin{background:var(--grey-50);border:1px solid var(--grey-200);border-radius:60px 60px 16px 16px;padding:36px 18px 18px}
+.srow{display:grid;grid-template-columns:repeat(3,34px) 26px repeat(3,34px);gap:6px;margin-bottom:6px}
+.srow.exit{margin-top:12px;position:relative}
+.srow.exit::before{content:"Sortie de secours";position:absolute;top:-14px;left:0;right:0;text-align:center;font-size:10px;color:var(--success);font-weight:600}
+.seat{height:32px;border-radius:8px 8px 4px 4px;border:1px solid var(--grey-300);background:#fff;font-size:11px;color:var(--grey-600);cursor:pointer;transition:transform .15s,background .2s;padding:0}
+.seat:hover,.seat:focus-visible{transform:translateY(-2px);border-color:var(--blue);outline:none}
+.seat.xl{border:2px solid var(--blue)}
+.seat.taken{background:var(--grey-200);color:var(--grey-300);cursor:not-allowed;border-color:var(--grey-200);transform:none}
+.seat.sel{background:var(--blue);color:#fff;border-color:var(--blue)}
+.rn{font-size:11px;color:var(--grey-500);display:grid;place-items:center}
+.pov{position:sticky;top:20px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--grey-200);background:#fff}
+.pov .img{height:220px;background:center/cover;transition:background-image .3s}
+.pov .cap{padding:14px 16px}
+.pov .cap b{display:block;font-size:16px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--grey-600);margin-top:12px;flex-wrap:wrap}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:14px;height:14px;border-radius:4px;border:1px solid var(--grey-300);display:inline-block;background:#fff}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,120px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;display:flex;align-items:center;gap:14px;font-size:14px;transition:transform .35s cubic-bezier(.2,.8,.2,1);z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.toast.show{transform:translate(-50%,0)}
+.toast button{background:none;border:0;color:var(--yellow);font-weight:700;cursor:pointer;text-decoration:underline}
+.toast .ok{color:#7EE2A0;font-weight:700}
+
+/* boarding pass confirmation */
+.pass{display:grid;grid-template-columns:1fr 210px;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 18px 40px rgba(7,53,144,.18);position:relative;animation:passIn .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes passIn{from{opacity:0;transform:translateY(30px) rotate(-1.5deg)}to{opacity:1;transform:none}}
+.pass .main{padding:28px 32px}
+.pass .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.pass .route{display:flex;align-items:center;gap:22px;margin-bottom:22px}
+.pass .code{font-size:46px;font-weight:700;color:var(--blue);line-height:1}
+.pass .city{font-size:13px;color:var(--grey-600)}
+.pass .route .mid{flex:1;border-bottom:2px dashed var(--grey-300);position:relative;height:0}
+.pass .route .mid svg{position:absolute;left:50%;top:-12px;transform:translateX(-50%) rotate(90deg);color:var(--blue);background:#fff;width:24px;height:24px}
+.pass .meta{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.pass .meta div{font-size:12px;color:var(--grey-600)}
+.pass .meta b{display:block;font-size:16px;color:var(--ink)}
+.pass .side{background:var(--blue);color:#fff;padding:24px;border-left:3px dashed #fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;position:relative}
+.pass::before,.pass::after{content:"";position:absolute;right:203px;width:22px;height:22px;border-radius:50%;background:var(--grey-100);z-index:2}
+.pass::before{top:-11px}.pass::after{bottom:-11px}
+.qr{width:120px;height:120px;background:#fff;border-radius:8px;padding:8px}
+.pass .stampbig{position:absolute;left:24%;top:88px;background:#fff;border:3px solid var(--success);color:var(--success);font-weight:800;padding:6px 14px;border-radius:8px;letter-spacing:.08em;transform:rotate(-12deg) scale(2);opacity:0;animation:stampBig .5s .9s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes stampBig{to{opacity:.9;transform:rotate(-12deg) scale(1)}}
+#scene{position:fixed;inset:0;z-index:-1;background:center/cover no-repeat;opacity:0;transition:opacity .6s,background-image .6s}
+#scene::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,30,80,.45) 0%,rgba(7,30,80,.62) 40%,rgba(7,30,80,.78) 100%)}
+body.has-scene{background:#0B2A66}
+body.has-scene #scene{opacity:1}
+body.has-scene .banner{background:none!important;height:150px}
+body.has-scene .banner::before{background:linear-gradient(90deg,rgba(7,30,80,.55),rgba(7,30,80,0) 70%)}
+body.has-scene h1.t,body.has-scene .thanks{color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+body.has-scene p.sub,body.has-scene .thanks i{color:rgba(255,255,255,.85)}
+body.has-scene p.sub b{color:#fff}
+body.has-scene .card,body.has-scene .day,body.has-scene .recap .card{box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.takeoff{position:fixed;inset:0;z-index:100;overflow:hidden;background:linear-gradient(180deg,#05276B 0%,#073590 45%,#3E6FC4 80%,#BFD3EA 100%);animation:toIn .35s ease-out}
+.takeoff.out{animation:toOut .55s ease-in forwards}
+@keyframes toIn{from{opacity:0}to{opacity:1}}
+@keyframes toOut{to{opacity:0;transform:scale(1.04)}}
+.takeoff .cl{position:absolute;background:#fff;border-radius:999px;opacity:.9;filter:blur(1.5px);animation:cloud 2.6s linear forwards}
+.takeoff .cl::before,.takeoff .cl::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.takeoff .cl::before{width:55%;height:160%;left:15%;top:-70%}
+.takeoff .cl::after{width:40%;height:120%;left:48%;top:-45%}
+@keyframes cloud{to{transform:translateX(-75vw)}}
+.takeoff .pl{position:absolute;left:-200px;top:78%;width:170px;height:170px;color:var(--yellow);filter:drop-shadow(0 12px 18px rgba(0,0,0,.35));animation:takeoff 2.3s cubic-bezier(.55,0,.35,1) forwards}
+.takeoff .pl svg{width:100%;height:100%}
+@keyframes takeoff{0%{transform:translate(0,0) rotate(0deg)}35%{transform:translate(38vw,-6vh) rotate(-6deg)}100%{transform:translate(calc(100vw + 400px),-70vh) rotate(-24deg)}}
+.takeoff .trail{position:absolute;left:0;top:calc(78% + 85px);height:3px;width:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.8) 0 14px,transparent 14px 26px);transform-origin:left center;transform:rotate(-14deg);animation:trail 2.3s .35s cubic-bezier(.6,0,.4,1) forwards}
+@keyframes trail{0%{width:0}35%{width:28vw}100%{width:115vw}}
+body.has-scene .pass::before,body.has-scene .pass::after{background:#17346F}
+.takeoff .pl{z-index:3}
+.takeoff .tk{z-index:4;position:absolute;left:0;right:0;top:34%;text-align:center;color:#fff;opacity:0;animation:fadeIn .5s .35s ease-out forwards}
+.takeoff .tk .k{font-size:14px;letter-spacing:.2em;text-transform:uppercase;opacity:.75}
+.takeoff .tk .h{font-size:44px;font-weight:700;margin:6px 0}
+.takeoff .tk .s{font-size:18px;color:var(--yellow)}
+.moments{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;position:relative}
+.moments>li{background:var(--grey-50);border:1px solid var(--grey-200);border-radius:12px;padding:18px;display:flex;gap:12px;opacity:0;animation:fadeIn .5s ease-out forwards}
+.moments .mi{flex:none;width:40px;height:40px;border-radius:50%;background:#fff;border:1px solid var(--grey-200);display:grid;place-items:center;font-size:20px}
+.moments b{display:block;font-size:15px;color:var(--blue);margin:8px 0 8px}
+.moments ul{margin:0;padding:0 0 0 16px;font-size:14px;line-height:1.5}
+.moments ul li{margin-bottom:6px}
+@media (max-width:900px){.moments{grid-template-columns:1fr}}
+.codes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.codes div{background:var(--grey-50);border:1px solid var(--grey-200);border-radius:10px;padding:12px 14px;font-size:13px}
+.codes b{display:block;font-size:12px;color:var(--grey-600);font-weight:600;margin-bottom:2px}
+.thanks{font-size:22px;font-weight:700;margin:0 0 4px}
+.thanks i{font-weight:500;color:var(--grey-600);font-size:15px}
+
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer}
+.check input{width:18px;height:18px;margin-top:1px;accent-color:var(--blue)}
+footer{font-size:12px;color:var(--grey-600);padding:24px 0 40px;border-top:1px solid var(--grey-200);background:#fff}
+footer details summary{cursor:pointer}
+@media (max-width:900px){.grid{grid-template-columns:1fr}.opts.c3,.dests{grid-template-columns:1fr}.navl{display:none}.seatwrap{grid-template-columns:1fr}.recap{position:static}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<link rel="stylesheet" href="futur.css">
+<link rel="stylesheet" href="immersif.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 13l20-8-6 16-4-7-10-1z" fill="#F1C933"/></svg>RYANAIR <span class="tag">concept</span></div>
+    <nav class="navl" aria-label="Liens"><span>Mes réservations</span><span>Aide</span></nav>
+    <div class="status" aria-live="polite"><span class="dot"></span><span>Statut : <b id="status">Préparation du voyage</b></span></div>
+  </div>
+</header>
+<div class="frise">
+  <div class="wrap">
+    <div class="track"><div class="fill" id="trackFill"></div><div class="plane" id="plane"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5A1.5 1.5 0 0 0 11.5 2 1.5 1.5 0 0 0 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></div></div>
+    <nav class="steps" id="steps" aria-label="Étapes de réservation"></nav>
+  </div>
+</div>
+<div id="scene" aria-hidden="true"></div>
+<div id="banner"></div>
+<div id="app"></div>
+<footer>
+  <div class="wrap">
+    <p><b>Concept étudiant</b> — projet de design d'interaction, ESD B3 Design (novembre 2026). Ce n'est pas le site officiel de Ryanair et aucune réservation n'est effectuée.</p>
+    <details><summary>Crédits photos (Wikimedia Commons)</summary>
+      <p>Dublin : « River Liffey with Ha'Penny Bridge » — P. Hughes, CC BY 4.0 · Barcelone : « Barcelona desde el Parque Güell » — Jcca76, CC BY-SA 4.0 · Lisbonne : « Alfama from São Jorge Castle » — Jakub Hałun, CC BY 4.0 · Hublot : « Airplane wing sky and clouds » — Tobias1984, CC BY-SA 3.0 · Couloir : « Interior Ryanair » — Robot8A, CC BY-SA 4.0 · Milieu : « Seats and tray tables » — Douglas Perkins, CC BY 4.0 · Rang XL : « Exit Row seating » — Douglas Perkins, CC BY 4.0 · Tokyo : « Tokyo - Sunset Skyline » — Fred Cherrygarden, CC BY-SA 4.0 · Globe 3D : globe.gl (MIT), textures Terre de nuit et ciel étoilé : NASA via three-globe · Vues satellite : Copernicus Sentinel / ESA (CC BY-SA 3.0 IGO), Tokyo : CC BY 2.0</p>
+    </details>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const PLANE='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.5 12.5L21 4l-6.5 17-3.2-7.3z"/><path d="M11.3 13.7L21 4" stroke="#073590" stroke-width="1.2"/></svg>';
+const LOCK='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="#8C919E"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="#8C919E" stroke-width="2"/></svg>';
+const STAMP='<svg viewBox="0 0 24 24" fill="none" width="26" height="26" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="#fff" stroke-width="2" stroke-dasharray="3 2"/><path d="M7.5 12.5l3 3 6-7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+const DEST={
+  dublin:{city:"Dublin",code:"DUB",country:"Irlande",flag:"🇮🇪",img:"img/dublin.jpg",flagCss:"linear-gradient(90deg,#169B62 33%,#fff 33% 66%,#FF883E 66%)",
+    hello:"Fáilte go Baile Átha Cliath",helloFr:"Bienvenue à Dublin",bye:"Go raibh maith agat !",byeFr:"Merci !",
+    offset:-1,weather:"8 °C · averses",lang:"Anglais, irlandais",phrase:"« Sláinte ! » = « Santé ! »",tel:"+353",plug:"Prise type G : prévoyez un adaptateur",money:"Euro (€)",tip:"Pourboire d'environ 10 % au restaurant",
+    dep:"19:15",arr:"19:50",dur:"1 h 35",flight:"FR 25",base:40.99,days:[34.99,32.99,40.99,17.99,14.99],
+    guide:{land:["Reculez votre montre d'une heure : vous atterrissez à 19:50, heure de Dublin.","Il fait frais et ça peut tomber à tout moment : gardez un imperméable léger à portée de main.","Votre forfait mobile fonctionne comme en France, sans frais en plus."],
+      center:["Le bus Airlink Express (ligne 747) part juste devant le terminal.","Comptez environ 30 minutes jusqu'à O'Connell Street.","Le billet coûte une dizaine d'euros, payable par carte directement dans le bus."],
+      there:["Pour dire bonjour, un simple « Hi! » suffit. Pour trinquer : « Sláinte ! »","Les prises sont différentes (type G) : pensez à un adaptateur.","Au pub, on commande au comptoir. Au restaurant, on laisse environ 10 % de pourboire.","En cas d'urgence, composez le 112, comme partout en Europe."]}},
+  barcelone:{city:"Barcelone",code:"BCN",country:"Espagne (Catalogne)",flag:"🇪🇸",img:"img/barcelone.jpg",flagCss:"repeating-linear-gradient(90deg,#FCDD09 0 24px,#DA121A 24px 48px)",
+    hello:"Benvinguts a Barcelona",helloFr:"Bienvenue à Barcelone",bye:"Bon viatge !",byeFr:"Bon voyage !",
+    offset:0,weather:"16 °C · ensoleillé",lang:"Catalan, espagnol",phrase:"« Bon dia ! » = « Bonjour ! »",tel:"+34",plug:"Prise type C/F, comme en France",money:"Euro (€)",tip:"On dîne tard : rarement avant 21 h",
+    dep:"07:05",arr:"08:50",dur:"1 h 45",flight:"FR 1842",base:34.99,days:[29.99,39.99,34.99,44.99,24.99],
+    guide:{land:["Pas de décalage horaire : vous gardez l'heure de Paris.","Il fait doux, autour de 16 °C : une veste légère suffit.","Votre forfait mobile fonctionne comme en France, sans frais en plus."],
+      center:["L'Aerobús part toutes les 5 à 10 minutes devant le terminal.","Comptez environ 35 minutes jusqu'à la Plaça de Catalunya.","Le billet coûte environ 7 €, payable par carte sans contact."],
+      there:["On vous dira « Bon dia ! » (catalan) ou « ¡ Buenos días ! » (espagnol) : les deux font plaisir.","Les prises sont les mêmes qu'en France, pas besoin d'adaptateur.","On dîne tard, rarement avant 21 h : prévoyez un goûter.","Gardez votre sac fermé devant vous sur la Rambla et dans le métro.","En cas d'urgence, composez le 112, comme partout en Europe."]}},
+  lisbonne:{city:"Lisbonne",code:"LIS",country:"Portugal",flag:"🇵🇹",img:"img/lisbonne.jpg",flagCss:"linear-gradient(90deg,#046A38 40%,#DA291C 40%)",
+    hello:"Bem-vindo a Lisboa",helloFr:"Bienvenue à Lisbonne",bye:"Boa viagem !",byeFr:"Bon voyage !",
+    offset:-1,weather:"17 °C · éclaircies",lang:"Portugais",phrase:"« Obrigado / Obrigada » = « Merci »",tel:"+351",plug:"Prise type C/F, comme en France",money:"Euro (€)",tip:"Tram 28 : prenez la carte Viva Viagem",
+    dep:"10:20",arr:"12:00",dur:"2 h 40",flight:"FR 8314",base:46.99,days:[52.99,49.99,46.99,39.99,59.99],
+    guide:{land:["Reculez votre montre d'une heure : vous atterrissez à 12:00, heure de Lisbonne.","Il fait doux, autour de 17 °C, mais le vent souffle souvent : prenez un pull.","Votre forfait mobile fonctionne comme en France, sans frais en plus."],
+      center:["Le métro (ligne rouge) part directement de l'aéroport.","Comptez environ 20 minutes jusqu'au centre.","Achetez la carte rechargeable Viva Viagem au distributeur : elle sert aussi pour le tram et le bus."],
+      there:["Pour remercier, dites « Obrigado » ou « Obrigada » (la forme au féminin).","Les prises sont les mêmes qu'en France, pas besoin d'adaptateur.","Le tram 28 est mythique mais bondé : montez tôt le matin.","Prévoyez de bonnes chaussures, les rues pavées montent beaucoup.","En cas d'urgence, composez le 112, comme partout en Europe."]}},
+  tokyo:{city:"Tokyo",code:"HND",country:"Japon",flag:"🇯🇵",img:"img/tokyo.jpg",flagCss:"linear-gradient(90deg,#fff 46%,#BC002D 46% 54%,#fff 54%)",
+    from:{city:"Paris Roissy",code:"CDG"},
+    hello:"Tōkyō e yōkoso · 東京へようこそ",helloFr:"Bienvenue à Tokyo",bye:"Arigatō gozaimashita !",byeFr:"Merci beaucoup !",
+    offset:8,weather:"6 °C · ciel dégagé",lang:"Japonais",phrase:"« Arigatō » = « Merci »",tel:"+81",plug:"Prise type A (100 V) : adaptateur obligatoire",money:"Yen (¥)",tip:"Pas de pourboire au Japon",
+    dep:"11:20",arr:"08:40 (+1)",dur:"13 h 20",flight:"FR 9101",base:489.99,days:[529.99,509.99,489.99,519.99,549.99],
+    guide:{land:["Avancez votre montre de 8 heures : vous atterrissez le lendemain à 08:40, heure de Tokyo.","Contre le décalage horaire, restez éveillé jusqu'au soir et profitez de la lumière du jour.","Le Japon est hors Europe : activez une eSIM ou louez un pocket Wi-Fi pour éviter les frais de roaming.","Il fait froid mais sec, autour de 6 °C : un bon manteau suffit."],
+      center:["Le train Keikyū ou le monorail partent directement du terminal de Haneda.","Comptez environ 30 minutes jusqu'au centre (Shinagawa ou Hamamatsuchō).","Prenez une carte Suica ou Pasmo à l'aéroport : elle marche dans tous les trains, métros et konbini."],
+      there:["Pour dire bonjour : « Konnichiwa ». Pour remercier : « Arigatō ».","Les prises sont différentes (type A, 100 V) : prévoyez un adaptateur.","Pas de pourboire : il peut même gêner. Un merci suffit.","Gardez un peu d'espèces en yens, certains petits restaurants ne prennent pas la carte.","On retire ses chaussures dans les maisons, certains restaurants et les ryokans.","En cas d'urgence : 110 pour la police, 119 pour les pompiers et le SAMU."]}}
+};
+const STEPS=["Recherche","Vol et tarif","Passager","Personnaliser","Paiement","Confirmation"];
+const STATUS=["Préparation du voyage","Choix du vol","Enregistrement","Installation à bord","Embarquement imminent","Bon vol !"];
+const DAYS=["mar. 8 déc.","mer. 9 déc.","jeu. 10 déc.","ven. 11 déc.","sam. 12 déc."];
+const SEATIMG={win:"img/hublot.jpg",aisle:"img/couloir.jpg",mid:"img/milieu.jpg",xl:"img/xl.jpg"};
+const SEATINFO={win:["Hublot","La vue sur les nuages et un appui pour dormir."],aisle:["Couloir","Vous vous levez sans déranger personne."],mid:["Milieu","Le moins cher, entre deux voisins."],xl:["Espace XL","Plus de place pour les jambes et sortie rapide."]};
+const SEATPRICE={win:9.5,aisle:9.5,mid:8.5,xl:15};
+const FARES=[{id:"basic",name:"Basic",add:0,inc:["1 petit sac sous le siège (40×30×20 cm)"]},{id:"regular",name:"Regular",add:26,inc:["Petit sac + valise cabine 10 kg","Siège réservé","Embarquement prioritaire"]},{id:"plus",name:"Plus",add:34.49,inc:["Petit sac","Bagage en soute 20 kg","Siège réservé"]}];
+const TAKEN=["1C","2B","2E","3A","4D","5F","6B","7C","7D","8E","9A","10F","11B","11C"];
+
+const S={step:1,max:1,dest:"dublin",day:2,fare:"basic",first:"",last:"",email:"",seat:null,seatChoice:null,bag:"small",ins:"none",pay:null,cgv:false,lastAdded:null};
+const $=s=>document.querySelector(s);
+const eur=n=>n.toFixed(2).replace(".",",")+" €";
+const D=()=>DEST[S.dest];
+const FROM=()=>D().from||{city:"Paris Beauvais",code:"BVA"};
+const seatType=id=>{const r=parseInt(id),c=id.slice(-1);if(r===1||r===12)return "xl";if(c==="A"||c==="F")return "win";if(c==="C"||c==="D")return "aisle";return "mid";};
+const fare=()=>FARES.find(f=>f.id===S.fare);
+const basePrice=()=>D().days[S.day];
+function lines(){
+  const L=[{k:"vol",t:`Vol ${D().city} · tarif ${fare().name}`,p:basePrice()+fare().add,fixed:true}];
+  if(S.seatChoice==="pick"&&S.seat&&S.fare==="basic")L.push({k:"seat",t:`Siège ${S.seat} · ${SEATINFO[seatType(S.seat)][0]}`,p:SEATPRICE[seatType(S.seat)]});
+  if(S.bag==="cabin"&&S.fare==="basic")L.push({k:"bag",t:"Valise cabine 10 kg",p:17.5});
+  if(S.ins==="std")L.push({k:"ins",t:"Assurance standard",p:12.38});
+  L.push({k:"fees",t:"Frais de paiement",p:0,fixed:true});
+  return L;
+}
+const total=()=>lines().reduce((a,l)=>a+l.p,0);
+let shown=0,prevKeys=[];
+
+function bp(label,{id="",cls="",disabled=false,icon=PLANE,small=""}={}){
+  return `<button class="bp ${cls}" ${id?`id="${id}"`:""} ${disabled?"disabled":""}><span class="lbl">${label}${small?`<small>${small}</small>`:""}</span>${cls.includes("sec")?"":`<span class="stub">${disabled?LOCK:icon}<span class="stamp">${STAMP}</span></span>`}</button>`;
+}
+function stampThen(btn,fn){btn.classList.add("stamped");setTimeout(fn,520);}
+function loading(btn,label,ms,fn){btn.classList.add("loading");btn.querySelector(".lbl").textContent=label;btn.querySelector(".stub").innerHTML=`<span class="fly"><i style="left:4px"></i><i style="left:16px"></i><i style="left:28px"></i><i style="left:40px"></i>${PLANE.replace('<svg','<svg width="20" height="20"')}</span>`;setTimeout(fn,ms);}
+
+let toastT;
+function toast(html,undo){const t=$("#toast");t.innerHTML=html+(undo?` <button id="undo">Annuler</button>`:"");t.classList.add("show");clearTimeout(toastT);if(undo)$("#undo").onclick=()=>{undo();t.classList.remove("show");};toastT=setTimeout(()=>t.classList.remove("show"),undo?5000:2400);}
+
+function renderFrise(){
+  $("#steps").innerHTML=STEPS.map((s,i)=>{const n=i+1,c=n<S.step?"done":n===S.step?"cur":"";return `<button class="step ${c}" data-go="${n}" ${n<S.step&&S.step<6?"":"tabindex=-1"} aria-current="${n===S.step?"step":"false"}"><span class="n">${n<S.step?"✓":n}</span><span>${s}</span></button>`}).join("");
+  document.querySelectorAll(".step.done").forEach(b=>b.onclick=()=>{if(S.step<6)go(+b.dataset.go)});
+  const cur=document.querySelector(".step.cur"),tr=$(".track").getBoundingClientRect();
+  if(cur){const n=cur.querySelector(".n").getBoundingClientRect(),x=n.left+n.width/2-tr.left;
+    const px=S.step<6?cur.getBoundingClientRect().right-tr.left+22:n.left-tr.left-22;
+    $("#plane").style.left=px+"px";$("#trackFill").style.width=Math.max(0,x)+"px";}
+  $("#status").textContent=STATUS[S.step-1];
+}
+function renderBanner(){
+  document.body.classList.toggle("has-scene",S.step>1);
+  if(S.step===1){$("#banner").innerHTML="";return;}
+  const d=D();
+  $("#scene").style.backgroundImage=`url(${d.img})`;
+  $("#banner").innerHTML=`<section class="banner" style="background-image:url(${d.img});--flag:${d.flagCss}" aria-label="Votre destination"><div class="wrap fade">
+    <h2><span aria-hidden="true">${d.flag}</span> ${d.city} <span style="font-weight:500;font-size:15px;opacity:.8">· ${d.country} · ${d.code}</span></h2>
+    <div class="hello"><b>${d.hello}</b> <i>— ${d.helloFr}</i></div>
+    <div class="chips"><span class="chip" id="clock">🕒 …</span><span class="chip">☁️ ${d.weather}</span><span class="chip">✈️ ${d.dur} de vol</span><span class="chip">💬 ${d.phrase}</span></div>
+  </div></section>`;
+  tick();
+}
+function localTime(){const d=D();const now=new Date(Date.now()+d.offset*3600e3);return now.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Paris"});}
+function tick(){const c=$("#clock");if(!c)return;const d=D();c.textContent=`🕒 ${localTime()} à ${d.city}${d.offset?` (${d.offset>0?"+":"−"}${Math.abs(d.offset)} h)`:" (même heure)"}`;}
+setInterval(tick,30000);
+
+function renderRecap(ctaHtml,reason=""){
+  const d=D(),L=lines(),keys=L.map(l=>l.k);
+  const html=`<aside class="recap"><div class="card">
+    <div style="font-weight:700;font-size:16px">Votre voyage</div>
+    <div class="trip">${FROM().city} → ${d.city} · ${DAYS[S.day]} · 1 adulte</div>
+    <div class="lines" id="lines">${L.map(l=>`<div class="line ${prevKeys.includes(l.k)?"":"new"}"><span>${l.t}</span><span style="display:flex;gap:6px;align-items:center"><b>${l.p?eur(l.p):"0 €"}</b>${l.fixed?"":`<button aria-label="Retirer ${l.t}" data-rm="${l.k}">×</button>`}</span></div>`).join("")}</div>
+    <div class="muted">Total du voyage</div>
+    <div class="total" id="total">${eur(shown)}</div>
+    <div class="delta" id="delta"></div>
+    <div class="note">Taxes et frais inclus. Rien n'est ajouté sans votre accord.</div>
+    ${ctaHtml}${reason?`<div class="reason" id="reason">${reason}</div>`:""}
+  </div></aside>`;
+  prevKeys=keys;
+  return html;
+}
+function bindRecap(){document.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>removeItem(b.dataset.rm));animTotal();}
+function animTotal(){
+  const el=$("#total");if(!el)return;const to=total(),from=shown;if(Math.abs(to-from)<0.001){el.textContent=eur(to);return;}
+  const dl=$("#delta");if(dl)dl.textContent=(to>from?"+":"−")+eur(Math.abs(to-from))+(S.lastAdded?` · ${S.lastAdded}`:"");
+  el.classList.toggle("up",to>from);const t0=performance.now();
+  (function f(t){const k=Math.min(1,(t-t0)/450),v=from+(to-from)*(1-Math.pow(1-k,3));el.textContent=eur(v);if(k<1)requestAnimationFrame(f);else{shown=to;setTimeout(()=>el.classList.remove("up"),400);}})(t0);
+}
+function removeItem(k){
+  const before={seat:S.seat,seatChoice:S.seatChoice,bag:S.bag,ins:S.ins};
+  if(k==="seat"){S.seatChoice="free";S.seat=null;}if(k==="bag")S.bag="small";if(k==="ins")S.ins="none";
+  S.lastAdded="retiré";render();toast('<span class="ok">✓</span> Retiré. Rien d\'autre n\'a changé.',()=>{Object.assign(S,before);S.lastAdded=null;render();});
+}
+
+function go(n){S.step=n;S.max=Math.max(S.max,n);S.lastAdded=null;render();window.scrollTo({top:0,behavior:"smooth"});}
+function render(){renderFrise();renderBanner();({1:step1,2:step2,3:step3,4:step4,5:step5,6:step6})[S.step]();}
+
+/* ---------- 1. Recherche ---------- */
+function step1(){
+  const d=D();
+  $("#app").innerHTML=`<section class="hero" id="hero" style="background-image:url(${d.img})"><div class="wrap fade">
+    <h1>Où partez-vous ?</h1><p class="lead">Des prix complets, sans surprise. Vous gardez la main à chaque étape.</p>
+    <div class="dests" role="radiogroup" aria-label="Destination">${Object.entries(DEST).map(([k,v])=>`<label class="dest" style="background-image:url(${v.img})"><input type="radio" name="dest" value="${k}" ${k===S.dest?"checked":""}><div class="in"><div><div class="c">${v.flag} ${v.city}</div><div class="p">${v.country}</div></div><div class="p">dès <b>${eur(Math.min(...v.days))}</b></div></div></label>`).join("")}</div>
+    <div class="card"><div class="search">
+      <div class="field"><label>De</label><div class="box"><input id="from" value="${FROM().city} (${FROM().code})" readonly></div></div>
+      <div class="field"><label>À</label><div class="box"><input id="to" value="${d.city} (${d.code})" readonly></div></div>
+      <div class="field"><label>Date</label><div class="box"><input value="Jeu. 10 déc. 2026" readonly></div></div>
+      <div class="field"><label>Passagers</label><div class="box"><input value="1 adulte" readonly></div></div>
+      <div>${bp("Rechercher",{id:"go1"})}</div>
+    </div></div>
+  </div></section>`;
+  document.querySelectorAll("input[name=dest]").forEach(r=>r.onchange=()=>{S.dest=r.value;$("#hero").style.backgroundImage=`url(${D().img})`;$("#to").value=`${D().city} (${D().code})`;$("#from").value=`${FROM().city} (${FROM().code})`;});
+  $("#go1").onclick=e=>{const b=e.currentTarget;loading(b,"Recherche des vols…",900,()=>{shown=total();prevKeys=[];go(2);});};
+}
+
+/* ---------- 2. Vol et tarif ---------- */
+function step2(){
+  const d=D();
+  $("#app").innerHTML=`<main><div class="wrap grid">
+    <div class="fade"><h1 class="t">Choisissez votre vol et votre tarif</h1><p class="sub">Les prix affichés sont des prix totaux par personne, taxes incluses.</p>
+      <div class="days" role="radiogroup" aria-label="Date">${DAYS.map((x,i)=>`<button class="day ${i===S.day?"on":""}" data-day="${i}">${x}<b>${eur(d.days[i])}</b></button>`).join("")}</div>
+      <div class="card"><div class="flight">
+        <div><div class="time">${d.dep}</div><div class="ap">${FROM().city} · ${FROM().code}</div></div>
+        <div class="line">${d.dur} · direct · ${d.flight}</div>
+        <div style="text-align:right"><div class="time">${d.arr}</div><div class="ap">${d.city} · ${d.code} (heure locale)</div></div>
+      </div></div>
+      <div class="card"><h3>Votre tarif</h3><div class="opts c3" role="radiogroup">${FARES.map(f=>`<label class="opt fare"><input type="radio" name="fare" value="${f.id}" ${S.fare===f.id?"checked":""}><div class="head"><span class="radio"></span><span class="tt" style="flex:1">${f.name}</span></div><div class="big">${eur(basePrice()+f.add)}</div><ul>${f.inc.map(x=>`<li>${x}</li>`).join("")}</ul></label>`).join("")}</div>
+      <p class="muted" style="margin:14px 0 0">Pas de fenêtre pour vous faire changer d'avis : choisissez simplement ce qui vous convient.</p></div>
+    </div>
+    ${renderRecap(bp("Continuer",{id:"next"}))}
+  </div></main>`;
+  document.querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>{S.day=+b.dataset.day;S.lastAdded="date modifiée";step2();});
+  document.querySelectorAll("input[name=fare]").forEach(r=>r.onchange=()=>{S.fare=r.value;S.lastAdded="tarif "+fare().name;step2();});
+  $("#next").onclick=e=>stampThen(e.currentTarget,()=>go(3));
+  bindRecap();
+}
+
+/* ---------- 3. Passager ---------- */
+const NAME=/^[A-Za-zÀ-ÖØ-öø-ÿ' -]{2,}$/;
+function vName(v){return NAME.test(v.trim());}
+function vMail(v){return /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v.trim());}
+function step3(){
+  $("#app").innerHTML=`<main><div class="wrap grid">
+    <div class="fade"><h1 class="t">Qui voyage ?</h1><p class="sub">Pas besoin de compte pour réserver. Écrivez les noms comme sur la pièce d'identité.</p>
+      <div class="card"><h3>Passager 1 · adulte</h3><div class="row">
+        ${fieldH("first","Prénom",S.first,"Ex. Camille")}
+        ${fieldH("last","Nom de famille",S.last,"Ex. Martin")}
+      </div>
+      <div class="row" style="margin-top:6px">${fieldH("email","E-mail pour recevoir votre carte d'embarquement",S.email,"camille@exemple.fr")}</div></div>
+      <div class="card" style="display:flex;gap:12px;align-items:center"><span style="font-size:22px" aria-hidden="true">👋</span><div class="muted">Vous pourrez créer un compte <b>après</b> le paiement, si vous le souhaitez. Ce n'est jamais obligatoire.</div></div>
+    </div>
+    ${renderRecap(bp("Continuer",{id:"next"}))}
+  </div></main>`;
+  const val={first:vName,last:vName,email:vMail};
+  const msg={first:["✓ Prénom valide","Lettres uniquement (2 minimum). Exemple : Camille"],last:["✓ Nom valide","Lettres uniquement. Exemple : Martin"],email:["✓ Nous vous enverrons la carte ici","Il manque quelque chose. Exemple : camille@exemple.fr"]};
+  const check=(k,force)=>{const f=$("#f-"+k),i=f.querySelector("input"),v=i.value;S[k]=v;if(!v&&!force){f.className="field";f.querySelector(".help").textContent=helpTxt[k];return true;}
+    const ok=val[k](v);f.className="field "+(ok?"ok":"err");f.querySelector(".help").textContent=ok?msg[k][0]:msg[k][1];f.querySelector(".ic").textContent=ok?"✓":"!";if(!ok&&force){f.querySelector(".box").classList.remove("shake");void f.offsetWidth;f.querySelector(".box").classList.add("shake");}return ok;};
+  ["first","last","email"].forEach(k=>{const i=$("#f-"+k+" input");i.onblur=()=>check(k);i.oninput=()=>{if($("#f-"+k).classList.contains("err"))check(k);else S[k]=i.value;};if(S[k])check(k);});
+  $("#next").onclick=e=>{const ok=["first","last","email"].map(k=>check(k,true)).every(Boolean);if(ok)stampThen(e.currentTarget,()=>go(4));else{const f=document.querySelector(".field.err input");f&&f.focus();}};
+  bindRecap();
+}
+const helpTxt={first:"Comme sur votre passeport",last:"Comme sur votre passeport",email:"Aucune pub, seulement votre billet"};
+function fieldH(k,label,v,ph){return `<div class="field" id="f-${k}"><label for="i-${k}">${label}</label><div class="box"><input id="i-${k}" value="${v}" placeholder="${ph}" autocomplete="off"><span class="ic" aria-hidden="true"></span></div><div class="help">${helpTxt[k]}</div></div>`;}
+
+/* ---------- 4. Personnaliser ---------- */
+function step4(){
+  const inc=S.fare!=="basic";
+  const rows=[];for(let r=1;r<=12;r++)rows.push(r);
+  const ready=S.seatChoice==="free"||(S.seatChoice==="pick"&&S.seat);
+  $("#app").innerHTML=`<main><div class="wrap grid">
+    <div class="fade"><h1 class="t">Personnalisez votre voyage</h1><p class="sub">Tout est facultatif. Rien n'est coché à votre place.</p>
+      <div class="card"><h3>Siège</h3>
+        <div class="opts c2" role="radiogroup" aria-label="Siège">
+          <label class="opt"><input type="radio" name="sc" value="free" ${S.seatChoice==="free"?"checked":""}><span class="radio"></span><span class="tx"><span class="tt">Siège attribué gratuitement</span><br><span class="ss">Placé au hasard à l'enregistrement</span></span><span class="pr">0 €</span></label>
+          <label class="opt"><input type="radio" name="sc" value="pick" ${S.seatChoice==="pick"?"checked":""}><span class="radio"></span><span class="tx"><span class="tt">Je choisis ma place</span><br><span class="ss">${inc?"Inclus dans votre tarif":"Voyez la vue depuis chaque siège"}</span></span><span class="pr">${inc?"inclus":"dès 8,50 €"}</span></label>
+        </div>
+        <div id="seatzone" style="margin-top:18px;${S.seatChoice==="pick"?"":"display:none"}">
+          <div class="seatwrap">
+            <div><div class="cabin" role="grid" aria-label="Plan de la cabine">
+              <div class="srow" style="margin-bottom:10px">${["A","B","C","","D","E","F"].map(c=>`<span class="rn" style="font-weight:700">${c}</span>`).join("")}</div>
+              ${rows.map(r=>`<div class="srow ${r===12?"exit":""}">${["A","B","C","_","D","E","F"].map(c=>{if(c==="_")return `<span class="rn">${r}</span>`;const id=r+c,t=seatType(id),tk=TAKEN.includes(id);return `<button class="seat ${t==="xl"?"xl":""} ${tk?"taken":""} ${S.seat===id?"sel":""}" data-seat="${id}" ${tk?'disabled aria-label="Siège '+id+' occupé"':`aria-label="Siège ${id}, ${SEATINFO[t][0]}, ${inc?"inclus":eur(SEATPRICE[t])}"`}>${tk?"×":""}</button>`}).join("")}</div>`).join("")}
+            </div>
+            <div class="legend"><span><i></i>Libre</span><span><i style="border:2px solid var(--blue)"></i>Espace XL</span><span><i style="background:var(--blue)"></i>Votre siège</span><span><i style="background:var(--grey-200)"></i>Occupé</span></div></div>
+            <div class="pov" aria-live="polite"><div class="img" id="povImg" style="background-image:url(${SEATIMG[S.seat?seatType(S.seat):"win"]})"></div><div class="cap"><b id="povT">${S.seat?"Siège "+S.seat+" · "+SEATINFO[seatType(S.seat)][0]:"Survolez un siège"}</b><span class="muted" id="povS">${S.seat?SEATINFO[seatType(S.seat)][1]:"Vous verrez la vue depuis votre place avant de choisir."}</span></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card"><h3>Bagages</h3><div class="opts c2" role="radiogroup">
+        <label class="opt"><input type="radio" name="bag" value="small" ${S.bag==="small"?"checked":""}><span class="radio"></span><span class="tx"><span class="tt">Petit sac uniquement</span><br><span class="ss">40×30×20 cm, sous le siège</span></span><span class="pr">inclus</span></label>
+        <label class="opt"><input type="radio" name="bag" value="cabin" ${S.bag==="cabin"?"checked":""}><span class="radio"></span><span class="tx"><span class="tt">+ Valise cabine 10 kg</span><br><span class="ss">55×40×20 cm, dans le coffre</span></span><span class="pr">${inc&&S.fare==="regular"?"inclus":"17,50 €"}</span></label>
+      </div></div>
+      <div class="card"><h3>Assurance voyage</h3><div class="opts c2" role="radiogroup">
+        <label class="opt"><input type="radio" name="ins" value="none" ${S.ins==="none"?"checked":""}><span class="radio"></span><span class="tx"><span class="tt">Sans assurance</span><br><span class="ss">Aucun frais</span></span><span class="pr">0 €</span></label>
+        <label class="opt"><input type="radio" name="ins" value="std" ${S.ins==="std"?"checked":""}><span class="radio"></span><span class="tx"><span class="tt">Assurance standard</span><br><span class="ss">Médical, annulation, bagages</span></span><span class="pr">12,38 €</span></label>
+      </div></div>
+    </div>
+    ${renderRecap(bp(ready?"Continuer":"Continuer",{id:"next",disabled:!ready}),ready?"":"Choisissez une option pour le siège (gratuite ou non).")}
+  </div></main>`;
+  const showPov=id=>{const t=seatType(id);$("#povImg").style.backgroundImage=`url(${SEATIMG[t]})`;$("#povT").textContent=`Siège ${id} · ${SEATINFO[t][0]} · ${inc?"inclus":eur(SEATPRICE[t])}`;$("#povS").textContent=SEATINFO[t][1];};
+  document.querySelectorAll(".seat:not(.taken)").forEach(b=>{b.onmouseenter=b.onfocus=()=>showPov(b.dataset.seat);b.onclick=()=>{const prev=S.seat;S.seat=b.dataset.seat;S.seatChoice="pick";S.lastAdded="siège "+S.seat;step4();toast(`<span class="ok">✓</span> Siège ${S.seat} ajouté`,()=>{S.seat=prev;if(!prev)S.seatChoice="pick";S.lastAdded="annulé";step4();});};});
+  document.querySelectorAll("input[name=sc]").forEach(r=>r.onchange=()=>{S.seatChoice=r.value;if(r.value==="free"){S.seat=null;S.lastAdded=null;toast('<span class="ok">✓</span> OK, rien d\'ajouté. Votre siège sera attribué gratuitement.');}step4();});
+  document.querySelectorAll("input[name=bag]").forEach(r=>r.onchange=()=>{S.bag=r.value;S.lastAdded=r.value==="cabin"?"valise cabine":null;if(r.value==="small")toast('<span class="ok">✓</span> OK, rien d\'ajouté.');step4();});
+  document.querySelectorAll("input[name=ins]").forEach(r=>r.onchange=()=>{S.ins=r.value;S.lastAdded=r.value==="std"?"assurance":null;if(r.value==="none")toast('<span class="ok">✓</span> OK, rien d\'ajouté.');step4();});
+  $("#next").onclick=e=>stampThen(e.currentTarget,()=>go(5));
+  bindRecap();
+}
+
+/* ---------- 5. Paiement ---------- */
+function step5(){
+  const L=lines(),ready=S.pay&&S.cgv;
+  $("#app").innerHTML=`<main><div class="wrap grid">
+    <div class="fade"><h1 class="t">Vérifiez et payez</h1><p class="sub">Voici exactement ce que vous allez payer. Le prix ne changera plus.</p>
+      <div class="card"><h3>Récapitulatif</h3>
+        ${L.map(l=>`<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--grey-100)"><span>${l.t}</span><b>${l.p?eur(l.p):"0 €"}</b></div>`).join("")}
+        <div style="display:flex;justify-content:space-between;padding-top:12px;font-size:22px;font-weight:700"><span>Total</span><span>${eur(total())}</span></div>
+        <div class="muted" style="margin-top:6px">${S.first||"Passager"} ${S.last} · ${S.seatChoice==="pick"&&S.seat?"siège "+S.seat:"siège attribué à l'enregistrement"} · ${S.bag==="cabin"||S.fare==="regular"?"valise cabine":"petit sac"}</div>
+      </div>
+      <div class="card"><h3>Moyen de paiement</h3><div class="opts c3" role="radiogroup">
+        ${[["card","💳 Carte bancaire"],["paypal","PayPal"],["apple","Apple Pay"]].map(([k,t])=>`<label class="opt"><input type="radio" name="pay" value="${k}" ${S.pay===k?"checked":""}><span class="radio"></span><span class="tx"><span class="tt">${t}</span><br><span class="ss">Frais : 0 €</span></span></label>`).join("")}
+      </div>
+      <label class="check" style="margin-top:16px"><input type="checkbox" id="cgv" ${S.cgv?"checked":""}> J'accepte les conditions générales de transport.</label></div>
+    </div>
+    ${renderRecap(bp(`Payer ${eur(total())}`,{id:"pay",disabled:!ready}),ready?"":"Choisissez un moyen de paiement et acceptez les conditions.")}
+  </div></main>`;
+  document.querySelectorAll("input[name=pay]").forEach(r=>r.onchange=()=>{S.pay=r.value;step5();});
+  $("#cgv").onchange=e=>{S.cgv=e.target.checked;step5();};
+  $("#pay").onclick=e=>loading(e.currentTarget,"Paiement en cours…",1600,()=>takeoff(()=>go(6)));
+  bindRecap();
+}
+
+/* ---------- Transition : décollage ---------- */
+function takeoff(done){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){done();return;}
+  const d=D(),o=document.createElement("div");o.className="takeoff";o.setAttribute("role","status");
+  const clouds=[[12,20,180,40,0],[70,52,240,54,.2],[85,14,150,34,.1],[30,64,260,60,.35],[95,58,200,46,0],[48,8,130,30,.5]]
+    .map(([x,y,w,h,dl])=>`<span class="cl" style="left:${x}vw;top:${y}%;width:${w}px;height:${h}px;animation-delay:-${dl}s"></span>`).join("");
+  o.innerHTML=`${clouds}<div class="trail"></div>
+    <div class="pl"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><g transform="rotate(90 12 12)"><path d="M21 16v-2l-8-5V3.5A1.5 1.5 0 0 0 11.5 2 1.5 1.5 0 0 0 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></g></svg></div>
+    <div class="tk"><div class="k">Paiement confirmé · ${d.flight}</div><div class="h">Décollage pour ${d.city} ${d.flag}</div><div class="s">Bon vol${S.first?", "+S.first:""} !</div></div>`;
+  document.body.appendChild(o);
+  setTimeout(done,1700);
+  setTimeout(()=>o.classList.add("out"),2050);
+  setTimeout(()=>o.remove(),2650);
+}
+
+/* ---------- 6. Confirmation ---------- */
+function qr(){let s='<svg viewBox="0 0 21 21" width="104" height="104" shape-rendering="crispEdges">';let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+  const fixed=(x,y)=>[[0,0],[14,0],[0,14]].some(([a,b])=>x>=a&&x<a+7&&y>=b&&y<b+7);
+  for(let y=0;y<21;y++)for(let x=0;x<21;x++){let on;if(fixed(x,y)){const lx=x%14%7,ly=y%14%7;on=lx===0||lx===6||ly===0||ly===6||(lx>1&&lx<5&&ly>1&&ly<5);}else on=rnd()>.5;if(on)s+=`<rect x="${x}" y="${y}" width="1" height="1" fill="#1A1A2E"/>`;}return s+"</svg>";}
+function step6(){
+  const d=D(),seat=S.seatChoice==="pick"&&S.seat?S.seat:"À l'enreg.";
+  $("#app").innerHTML=`<main><div class="wrap grid solo">
+    <div class="fade">
+      <p class="thanks">${d.bye} <i>— ${d.byeFr} Votre vol est confirmé.</i></p>
+      <p class="sub">Un e-mail avec votre carte d'embarquement part vers ${S.email||"votre adresse"}. Total payé : <b>${eur(total())}</b>, le même prix que celui affiché au début.</p>
+      <div class="pass" role="region" aria-label="Carte d'embarquement">
+        <div class="main">
+          <div class="top"><div class="logo" style="color:var(--blue);font-size:18px">RYANAIR</div><div class="muted">Carte d'embarquement · ${d.flight}</div></div>
+          <div class="route"><div><div class="code">${FROM().code}</div><div class="city">${FROM().city}</div></div><div class="mid"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5A1.5 1.5 0 0 0 11.5 2 1.5 1.5 0 0 0 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></div><div style="text-align:right"><div class="code">${d.code}</div><div class="city">${d.city} ${d.flag}</div></div></div>
+          <div class="meta"><div>Passager<b>${(S.first+" "+S.last).trim()||"—"}</b></div><div>Date<b>${DAYS[S.day].split(" ").slice(1).join(" ")}</b></div><div>Départ<b>${d.dep}</b></div><div>Siège<b>${seat}</b></div></div>
+        </div>
+        <div class="side">${'<div class="qr">'+qr()+'</div>'}<div style="font-size:12px;opacity:.85">Porte annoncée 2 h avant</div></div>
+        <div class="stampbig">COMPOSTÉ ✓</div>
+      </div>
+      <div class="card guide" style="margin-top:28px">
+        <h3 style="margin-bottom:4px">${d.flag} Votre arrivée à ${d.city}, en toute sérénité</h3>
+        <p class="muted" style="margin:0 0 22px">${(S.first||"Vous")}, voici ce qu'il faut savoir pour bien commencer votre séjour. Il est <b id="clock2"></b> à ${d.city} en ce moment.</p>
+        <ol class="moments">
+          ${[["🛬","Dès l'atterrissage",d.guide.land],["🚌","Pour rejoindre le centre",d.guide.center],["🌙","Une fois sur place",d.guide.there]].map(([ic,t,items],i)=>`<li style="animation-delay:${1.2+i*.25}s"><span class="mi" aria-hidden="true">${ic}</span><div><b>${t}</b><ul>${items.map(x=>`<li>${x}</li>`).join("")}</ul></div></li>`).join("")}
+        </ol>
+      </div>
+      <div class="row" style="margin-top:22px;max-width:760px">${bp("Télécharger ma carte",{id:"dl"})}${bp("Créer un compte (facultatif)",{cls:"sec",id:"acc"})}</div>
+      <p style="margin-top:20px"><button class="bp sec btn-auto" id="restart" style="display:inline-flex"><span class="lbl">Nouvelle réservation</span></button></p>
+    </div>
+  </div></main>`;
+  $("#clock2").textContent=localTime()+(d.offset?` (${d.offset>0?"+":"−"}${Math.abs(d.offset)} h par rapport à Paris)`:", la même heure qu'à Paris");
+  $("#dl").onclick=e=>stampThen(e.currentTarget,()=>toast('<span class="ok">✓</span> Carte enregistrée (démo)'));
+  $("#acc").onclick=()=>toast("Création de compte : facultative (démo)");
+  $("#restart").onclick=()=>{Object.assign(S,{step:1,max:1,day:2,fare:"basic",seat:null,seatChoice:null,bag:"small",ins:"none",pay:null,cgv:false});shown=0;prevKeys=[];go(1);};
+}
+
+window.addEventListener("resize",renderFrise);
+/* mode démo (vidéo) : index.html#demo={...} fige un état précis du parcours */
+const DEMO=(()=>{const m=location.hash.match(/^#demo=(.+)$/);if(!m)return null;const o=JSON.parse(decodeURIComponent(m[1]));if(o.S)Object.assign(S,o.S);S.max=6;shown=total();prevKeys=lines().map(l=>l.k);return o;})();
+render();
+if(DEMO)setTimeout(()=>{const o=DEMO,q=s=>document.querySelector(s);
+  if(o.click)q(o.click).click();
+  if(o.hover){q(o.hover).dispatchEvent(new Event("mouseenter"));q(o.hover).style.transform="translateY(-2px)";q(o.hover).style.borderColor="#073590";}
+  if(o.toast)toast(o.toast,o.undo?()=>{}:null);
+  if(o.loading)loading(q(o.loading[0]),o.loading[1],1e9,()=>{});
+  if(o.y)window.scrollTo(0,o.y);
+  if(o.scroll)q(o.scroll).scrollIntoView({block:"start"});
+  let ov=null;if(o.takeoff!=null){takeoff(()=>{});ov=q(".takeoff");}
+  document.getAnimations().forEach(a=>{const el=a.effect&&a.effect.target;a.pause();a.currentTime=(ov&&el&&ov.contains(el))?o.takeoff*1000:(ov&&el===ov?o.takeoff*1000:10000);});
+},500);
+</script>
+<script src="js/globe.gl.min.js"></script>
+<script src="futur.js"></script>
+<script src="immersif.js"></script>
+</body>
+</html>

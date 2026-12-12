@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Widget décompte — Ryanair (concept)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#073590;--blue2:#0A44B5;--yellow:#F1C933;--ink:#1A1A2E;--green:#1E8E3E;--grey:#8C919E}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,-apple-system,system-ui,sans-serif;background:#050B1F;color:#fff;min-height:100vh;-webkit-font-smoothing:antialiased}
+.page{max-width:1240px;margin:0 auto;padding:36px 28px 60px}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:26px}
+.head h1{margin:0;font-size:34px;letter-spacing:-.02em}
+.head p{margin:6px 0 0;color:#AEB8D6;max-width:640px}
+.tag{display:inline-block;background:var(--yellow);color:var(--ink);font-size:11px;font-weight:800;letter-spacing:.12em;padding:4px 9px;border-radius:6px;margin-bottom:10px}
+.ctrl{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px 16px;display:grid;gap:10px;min-width:360px}
+.ctrl .lab{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8FA0CC}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pills button{border:1px solid rgba(255,255,255,.2);background:transparent;color:#fff;border-radius:999px;padding:7px 12px;font:600 13px Inter,sans-serif;cursor:pointer;transition:all .2s}
+.pills button.on{background:var(--yellow);color:var(--ink);border-color:var(--yellow)}
+.pills button:focus-visible{outline:2px dashed var(--yellow);outline-offset:3px}
+.stage{display:flex;gap:46px;justify-content:center;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;align-items:center;gap:14px}
+.col .cap{font-size:13px;color:#AEB8D6;letter-spacing:.04em}
+/* iPhone */
+.phone{position:relative;width:390px;height:844px;border-radius:58px;padding:14px;background:linear-gradient(145deg,#2A2E38,#0E1016);box-shadow:0 0 0 2px #3A3F4C,0 40px 90px rgba(0,0,0,.6)}
+.screen{position:relative;width:100%;height:100%;border-radius:46px;overflow:hidden;background:#000 center/cover}
+.screen .wall{position:absolute;inset:-20px;background:center/cover;filter:blur(18px) saturate(1.2) brightness(.75);transform:scale(1.1);transition:background-image .6s}
+.screen .wall2{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.35))}
+.status{position:absolute;top:14px;left:30px;right:30px;display:flex;justify-content:space-between;font-weight:600;font-size:15px;z-index:5}
+.island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:124px;height:36px;border-radius:20px;background:#000;z-index:6;transition:width .5s cubic-bezier(.2,.8,.2,1),height .5s cubic-bezier(.2,.8,.2,1),border-radius .5s;display:flex;align-items:center;justify-content:space-between;padding:0 12px;overflow:hidden}
+.island.live{width:230px}
+.island .l,.island .r{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;opacity:0;transition:opacity .3s .2s}
+.island.live .l,.island.live .r{opacity:1}
+.island .l svg{width:16px;height:16px;color:var(--yellow)}
+.island .r{color:var(--yellow);font-variant-numeric:tabular-nums}
+/* grille écran d'accueil */
+.home{position:absolute;top:60px;left:22px;right:22px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px 18px;z-index:2}
+.app{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;color:rgba(255,255,255,.9)}
+.app i{width:60px;height:60px;border-radius:15px;display:block;background:rgba(255,255,255,.22);backdrop-filter:blur(10px)}
+.app.ry i{background:var(--blue);display:grid;place-items:center}
+.app.ry i svg{width:30px;height:30px;color:var(--yellow)}
+.span2{grid-column:span 2}.span4{grid-column:span 4}
+.dock{position:absolute;left:14px;right:14px;bottom:16px;height:88px;border-radius:32px;background:rgba(255,255,255,.18);backdrop-filter:blur(20px);display:flex;justify-content:space-around;align-items:center;z-index:2}
+.dock i{width:60px;height:60px;border-radius:15px;background:rgba(255,255,255,.28)}
+/* widgets */
+.w{position:relative;border-radius:22px;overflow:hidden;color:#fff;background:var(--blue) center/cover;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.anim .w,.anim.live{animation:pop .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+.w::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,30,80,.15),rgba(7,30,80,.85))}
+.w>*{position:relative}
+.w .k{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--yellow)}
+.w .city{font-weight:800;font-size:17px;display:flex;align-items:center;gap:6px}
+.w .big{font-size:44px;font-weight:800;line-height:.95;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.w .big small{font-size:16px;font-weight:700;letter-spacing:0;margin-left:3px}
+.w .meta{font-size:11px;opacity:.85}
+.ws{height:158px;padding:14px;display:flex;flex-direction:column;justify-content:space-between}
+.wm{height:158px;display:grid;grid-template-columns:1fr 1.15fr}
+.wm .ph{background:center/cover}
+.wm .tx{padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(160deg,#073590,#05276B)}
+.wm::before{display:none}
+.wl{height:292px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.clock{display:flex;gap:6px}
+.clock div{flex:1;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:6px 0;text-align:center;backdrop-filter:blur(6px)}
+.clock b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.clock span{font-size:9px;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
+.track{position:relative;height:18px;margin-top:2px}
+.track::before{content:"";position:absolute;left:0;right:0;top:8px;border-top:2px dotted rgba(255,255,255,.5)}
+.track .fill{position:absolute;left:0;top:8px;height:2px;background:var(--yellow);transition:width .8s}
+.track .pl{position:absolute;top:0;width:18px;height:18px;margin-left:-9px;color:var(--yellow);transition:left .8s cubic-bezier(.2,.8,.2,1)}
+.track .pl svg{width:100%;height:100%;transform:rotate(90deg)}
+.ends{display:flex;justify-content:space-between;font-size:10px;font-weight:700;opacity:.9}
+.list{display:grid;gap:6px;font-size:12px}
+.list div{display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.1);border-radius:10px;padding:7px 9px}
+.list .ok{color:#7EE2A0;font-weight:800}
+.list .wait{color:var(--yellow);font-weight:800}
+.cta{margin-top:auto;display:flex;align-items:center;justify-content:space-between;background:var(--yellow);color:var(--ink);font-weight:800;font-size:13px;border-radius:12px;padding:10px 12px}
+/* écran verrouillé */
+.lock .time{position:absolute;top:92px;left:0;right:0;text-align:center;z-index:3}
+.lock .time .d{font-size:17px;font-weight:600;opacity:.9}
+.lock .time .h{font-size:86px;font-weight:700;letter-spacing:-.02em;line-height:1}
+.lockw{position:absolute;top:238px;left:28px;right:28px;display:flex;gap:10px;justify-content:center;z-index:3}
+.circ{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.16);backdrop-filter:blur(12px);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;position:relative}
+.circ svg.ring{position:absolute;inset:0;transform:rotate(-90deg)}
+.circ b{font-size:18px;line-height:1}.circ span{font-size:9px;opacity:.85}
+.rect{flex:1;max-width:220px;height:64px;border-radius:16px;background:rgba(255,255,255,.16);backdrop-filter:blur(12px);padding:9px 12px;font-size:12px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.rect b{font-size:15px}
+.live{position:absolute;left:12px;right:12px;bottom:118px;border-radius:26px;background:rgba(10,14,30,.82);backdrop-filter:blur(20px);padding:14px 16px;z-index:3;display:none}
+.live.on{display:block}
+.live .row{display:flex;justify-content:space-between;align-items:center}
+.live .logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px}
+.live .logo i{width:24px;height:24px;border-radius:7px;background:var(--blue);display:grid;place-items:center}
+.live .logo i svg{width:14px;height:14px;color:var(--yellow)}
+.live .st{font-size:12px;font-weight:700;color:var(--yellow)}
+.live .codes{display:flex;justify-content:space-between;align-items:flex-end;margin:10px 0 6px}
+.live .codes b{font-size:26px;font-weight:800}
+.live .codes span{display:block;font-size:11px;opacity:.7}
+.live .msg{font-size:13px;margin-top:8px;opacity:.9}
+.lockbar{position:absolute;bottom:28px;left:0;right:0;display:flex;justify-content:space-between;padding:0 46px;z-index:3}
+.lockbar i{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.18);backdrop-filter:blur(10px)}
+.notes{margin-top:34px;display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.notes div{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px;font-size:13px;color:#C9D3EE;line-height:1.45;transition:all .3s}
+.notes div.on{background:rgba(241,201,51,.12);border-color:rgba(241,201,51,.6);color:#fff}
+.notes b{display:block;color:#fff;margin-bottom:4px}
+.back{color:#AEB8D6;font-size:13px;text-decoration:none}
+@media (max-width:900px){.notes{grid-template-columns:1fr 1fr}.ctrl{min-width:0;width:100%}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="head">
+    <div><span class="tag">CONCEPT · WIDGET</span><h1>Le décompte qui vit avec votre voyage</h1>
+      <p>Ryanair ne propose aucun widget ni Live Activity. Ce widget accompagne le voyageur de la réservation jusqu'à l'arrivée et change de contenu selon le moment.</p></div>
+    <div class="ctrl" role="group" aria-label="Simulation">
+      <div class="lab">Destination</div><div class="pills" id="pDest"></div>
+      <div class="lab">Moment du voyage</div><div class="pills" id="pMoment"></div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="col">
+      <div class="phone"><div class="screen" id="home">
+        <div class="wall" id="wall1"></div><div class="wall2"></div>
+        <div class="status"><span id="st1">9:41</span><span>●●● 5G ▮</span></div>
+        <div class="island" id="isl1"><span class="l"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5A1.5 1.5 0 0 0 11.5 2 1.5 1.5 0 0 0 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg><span id="islL"></span></span><span class="r" id="islR"></span></div>
+        <div class="home" id="grid"></div>
+        <div class="dock"><i></i><i></i><i></i><i></i></div>
+      </div></div>
+      <div class="cap">Écran d'accueil : widgets petit, moyen et grand</div>
+    </div>
+    <div class="col">
+      <div class="phone"><div class="screen lock">
+        <div class="wall" id="wall2" style="filter:saturate(1.1) brightness(.7);transform:none;inset:0"></div><div class="wall2"></div>
+        <div class="status"><span></span><span>●●● 5G ▮</span></div>
+        <div class="island" id="isl2"><span class="l"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5A1.5 1.5 0 0 0 11.5 2 1.5 1.5 0 0 0 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg><span id="islL2"></span></span><span class="r" id="islR2"></span></div>
+        <div class="time"><div class="d" id="lockDate"></div><div class="h" id="lockTime"></div></div>
+        <div class="lockw" id="lockW"></div>
+        <div class="live" id="live"></div>
+        <div class="lockbar"><i></i><i></i></div>
+      </div></div>
+      <div class="cap">Écran verrouillé : widgets + Live Activity le jour J</div>
+    </div>
+  </div>
+  <div class="notes" id="notes"></div>
+  <p style="margin-top:26px"><a class="back" href="index.html">← Retour au site</a></p>
+</div>
+
+<script>
+const PLANE='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5A1.5 1.5 0 0 0 11.5 2 1.5 1.5 0 0 0 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>';
+const D={
+ dublin:{city:"Dublin",flag:"🇮🇪",from:"BVA",to:"DUB",fromCity:"Paris Beauvais",img:"img/dublin.jpg",dep:[19,15],dur:95,off:-1,fl:"FR 25",w:"8 °C · averses",hello:"Fáilte !",helloFr:"Bienvenue à Dublin",tip:"Le bus 747 vous dépose en centre-ville en 30 min."},
+ barcelone:{city:"Barcelone",flag:"🇪🇸",from:"BVA",to:"BCN",fromCity:"Paris Beauvais",img:"img/barcelone.jpg",dep:[7,5],dur:105,off:0,fl:"FR 1842",w:"16 °C · ensoleillé",hello:"Benvinguts !",helloFr:"Bienvenue à Barcelone",tip:"L'Aerobús part toutes les 5 à 10 min devant le terminal."},
+ lisbonne:{city:"Lisbonne",flag:"🇵🇹",from:"BVA",to:"LIS",fromCity:"Paris Beauvais",img:"img/lisbonne.jpg",dep:[10,20],dur:160,off:-1,fl:"FR 8314",w:"17 °C · éclaircies",hello:"Bem-vindo !",helloFr:"Bienvenue à Lisbonne",tip:"Le métro ligne rouge part directement de l'aéroport."},
+ tokyo:{city:"Tokyo",flag:"🇯🇵",from:"CDG",to:"HND",fromCity:"Paris Roissy",img:"img/tokyo.jpg",dep:[11,20],dur:800,off:8,fl:"FR 9101",w:"6 °C · ciel dégagé",hello:"Yōkoso !",helloFr:"Bienvenue à Tokyo",tip:"Prenez une carte Suica à l'aéroport pour tous les transports."}
+};
+const MOMENTS=[["now","Aujourd'hui"],["j1","La veille"],["jour","Jour J"],["vol","En vol"],["arr","Arrivé"]];
+const NOTES={now:["Avant le départ","Décompte en jours, heures, minutes. Rappelle quand l'enregistrement ouvre."],
+ j1:["La veille","Le widget passe en mode action : « Enregistrement ouvert », un seul bouton."],
+ jour:["Jour J","Heure d'embarquement et porte. Live Activity sur l'écran verrouillé et dans la Dynamic Island."],
+ vol:["En vol","L'avion avance sur la ligne, temps restant et heure locale à destination."],
+ arr:["Arrivé","Bonjour dans la langue du pays, météo et un premier conseil pour rejoindre le centre."]};
+const qs=new URLSearchParams(location.search);
+let dest=D[qs.get("dest")]?qs.get("dest"):"dublin",moment=qs.get("m")||"now";const NAME=qs.get("name")||"";const SEAT=qs.get("seat")||"";
+const depDate=()=>{const d=D[dest];return new Date(2026,11,10,d.dep[0],d.dep[1]);};
+const BOOKED=new Date(2026,10,18,15,0);
+let mT0=Date.now();
+function simNow(){const r=_sim();return moment==="now"?r:new Date(+r+(Date.now()-mT0));}
+function _sim(){const dep=depDate(),d=D[dest];
+  if(moment==="now")return new Date(Math.min(Date.now(),dep-30*3600e3));
+  if(moment==="j1")return new Date(dep-20*3600e3-17*60e3);
+  if(moment==="jour")return new Date(dep-2*3600e3-24*60e3);
+  if(moment==="vol")return new Date(+dep+d.dur*60e3*.45);
+  return new Date(+dep+d.dur*60e3+35*60e3);}
+const pad=n=>String(n).padStart(2,"0");
+const hm=dt=>pad(dt.getHours())+":"+pad(dt.getMinutes());
+const loc=(dt,off)=>new Date(+dt+off*3600e3);
+function parts(ms){ms=Math.max(0,ms);const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4),s=Math.floor(ms%6e4/1e3);return {d,h,m,s};}
+function fr(dt){return dt.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});}
+
+function render(){
+  const d=D[dest],now=simNow(),dep=depDate(),arr=new Date(+dep+d.dur*60e3),left=dep-now,p=parts(left);
+  const ci=new Date(dep-24*3600e3),board=new Date(dep-30*60e3);
+  const progBook=Math.min(1,Math.max(0,(now-BOOKED)/(dep-BOOKED))),progFl=Math.min(1,Math.max(0,(now-dep)/(arr-dep)));
+  ["wall1","wall2"].forEach(id=>document.getElementById(id).style.backgroundImage=`url(${d.img})`);
+  const ph=moment==="arr"?loc(now,d.off):now;
+  document.getElementById("st1").textContent=hm(ph);
+  document.getElementById("lockTime").textContent=hm(ph);
+  document.getElementById("lockDate").textContent=fr(ph);
+  const route=`${d.from} → ${d.to}`;
+  let small,med,large,lockC,lockR,live=null,isl=null;
+  if(moment==="now"||moment==="j1"){
+    const big=p.d>0?`${p.d}<small>j</small>`:`${p.h}<small>h</small>${pad(p.m)}`;
+    small=`<div class="w ws" style="background-image:url(${d.img})"><div class="k">${moment==="j1"?"Demain":"Départ dans"}</div><div><div class="big">${big}</div><div class="city">${d.flag} ${d.city}</div><div class="meta">${route} · ${dep.getDate()} déc. ${hm(dep)}</div></div></div>`;
+    med=`<div class="w wm"><div class="ph" style="background-image:url(${d.img})"></div><div class="tx"><div class="k">${d.fl} · ${route}</div>
+      <div class="clock"><div><b>${p.d}</b><span>j</span></div><div><b>${pad(p.h)}</b><span>h</span></div><div><b>${pad(p.m)}</b><span>min</span></div></div>
+      <div><div class="track"><div class="fill" style="width:${progBook*100}%"></div><div class="pl" style="left:${progBook*100}%">${PLANE}</div></div><div class="ends"><span>Réservé</span><span>Départ</span></div></div></div></div>`;
+    const ciTxt=moment==="j1"?`<div><span class="ok">✓</span> Enregistrement ouvert</div>`:`<div><span class="wait">●</span> Enregistrement le ${ci.getDate()} déc. à ${hm(ci)}</div>`;
+    large=`<div class="w wl" style="background-image:url(${d.img})"><div class="k">Votre voyage${NAME?" · "+NAME:""}</div><div class="city" style="font-size:22px">${d.flag} ${d.city} <span class="meta" style="font-weight:600">· ${d.w}</span></div>
+      <div class="clock"><div><b>${p.d}</b><span>jours</span></div><div><b>${pad(p.h)}</b><span>heures</span></div><div><b>${pad(p.m)}</b><span>min</span></div><div><b>${pad(p.s)}</b><span>sec</span></div></div>
+      <div class="list">${ciTxt}<div><span class="ok">✓</span> Petit sac 40×30×20 inclus</div><div><span class="ok">✓</span> ${SEAT?"Siège "+SEAT:"Siège attribué à l'enregistrement"}</div></div>
+      <div class="cta"><span>${moment==="j1"?"S'enregistrer maintenant":"Voir ma réservation"}</span><span>→</span></div></div>`;
+    lockC=`<div class="circ">${ring(progBook)}<b>${p.d||p.h}</b><span>${p.d?"jours":"heures"}</span></div>`;
+    lockR=`<div class="rect"><span>${d.flag} ${d.city} · ${d.fl}</span><b>${moment==="j1"?"Enregistrement ouvert":"Départ "+dep.getDate()+" déc. · "+hm(dep)}</b></div>`;
+  } else if(moment==="jour"){
+    const pb=parts(board-now);
+    small=`<div class="w ws" style="background-image:url(${d.img})"><div class="k">Embarquement</div><div><div class="big">${hm(board)}</div><div class="city">Porte B12</div><div class="meta">dans ${pb.h} h ${pad(pb.m)} · ${d.fl}</div></div></div>`;
+    med=`<div class="w wm"><div class="ph" style="background-image:url(${d.img})"></div><div class="tx"><div class="k">Aujourd'hui · ${d.fl}</div>
+      <div><div class="big" style="font-size:34px">${hm(dep)}</div><div class="meta">${d.fromCity} → ${d.city}</div></div>
+      <div class="list"><div><span class="wait">●</span> Porte B12 · embarq. ${hm(board)}</div></div></div></div>`;
+    large=`<div class="w wl" style="background-image:url(${d.img})"><div class="k">C'est aujourd'hui${NAME?", "+NAME:""} !</div><div class="city" style="font-size:22px">${d.flag} ${d.city}</div>
+      <div class="clock"><div><b>${pad(pb.h)}</b><span>heures</span></div><div><b>${pad(pb.m)}</b><span>min</span></div><div><b>${pad(pb.s)}</b><span>sec</span></div></div>
+      <div class="list"><div><span class="ok">✓</span> Enregistré · ${SEAT?"siège "+SEAT:"siège attribué"}</div><div><span class="wait">●</span> Porte B12 · embarquement ${hm(board)}</div><div><span class="ok">✓</span> Carte d'embarquement dans Wallet</div></div>
+      <div class="cta"><span>Afficher ma carte d'embarquement</span><span>→</span></div></div>`;
+    lockC=`<div class="circ">${ring(1-(board-now)/(5*36e5))}<b>${pb.h}h${pad(pb.m)}</b><span>embarq.</span></div>`;
+    lockR=`<div class="rect"><span>${d.fl} · porte B12</span><b>Embarquement ${hm(board)}</b></div>`;
+    live={st:"Embarquement "+hm(board),msg:`Porte B12 · rendez-vous à la porte 30 min avant.`,p:0};isl=["B12",hm(board)];
+  } else if(moment==="vol"){
+    const rem=parts(arr-now),lt=loc(now,d.off);
+    small=`<div class="w ws" style="background-image:url(${d.img})"><div class="k">En vol</div><div><div class="big">${rem.h?rem.h+"<small>h</small>":""}${pad(rem.m)}<small>min</small></div><div class="city">${d.flag} ${d.city}</div><div class="meta">${lt.getHours()}:${pad(lt.getMinutes())} sur place</div></div></div>`;
+    med=`<div class="w wm"><div class="ph" style="background-image:url(img/hublot.jpg)"></div><div class="tx"><div class="k">${d.fl} · en vol</div>
+      <div><div class="big" style="font-size:32px">${rem.h?rem.h+" h ":""}${pad(rem.m)}<small>min</small></div><div class="meta">avant ${d.city} · arrivée ${hm(loc(arr,d.off))}</div></div>
+      <div><div class="track"><div class="fill" style="width:${progFl*100}%"></div><div class="pl" style="left:${progFl*100}%">${PLANE}</div></div><div class="ends"><span>${d.from}</span><span>${d.to}</span></div></div></div></div>`;
+    large=`<div class="w wl" style="background-image:url(img/hublot.jpg)"><div class="k">En vol · ${d.fl}</div><div class="city" style="font-size:22px">Cap sur ${d.city} ${d.flag}</div>
+      <div class="clock"><div><b>${rem.h}</b><span>h</span></div><div><b>${pad(rem.m)}</b><span>min</span></div><div><b>${hm(lt)}</b><span>heure locale</span></div></div>
+      <div><div class="track"><div class="fill" style="width:${progFl*100}%"></div><div class="pl" style="left:${progFl*100}%">${PLANE}</div></div><div class="ends"><span>${d.fromCity}</span><span>${d.city}</span></div></div>
+      <div class="list"><div><span class="ok">✓</span> Météo à l'arrivée : ${d.w}</div><div><span class="ok">✓</span> ${d.tip}</div></div></div>`;
+    lockC=`<div class="circ">${ring(progFl)}<b>${Math.round(progFl*100)}%</b><span>du vol</span></div>`;
+    lockR=`<div class="rect"><span>${d.fl} · en vol</span><b>Arrivée ${hm(loc(arr,d.off))} (locale)</b></div>`;
+    live={st:"En vol · "+(rem.h?rem.h+" h ":"")+pad(rem.m)+" min",msg:`Arrivée prévue à ${hm(loc(arr,d.off))}, heure de ${d.city}.`,p:progFl};isl=[d.to,(rem.h?rem.h+"h":"")+pad(rem.m)];
+  } else {
+    const lt=loc(now,d.off);
+    small=`<div class="w ws" style="background-image:url(${d.img})"><div class="k">Bien arrivé</div><div><div class="big" style="font-size:30px">${d.hello}</div><div class="city">${d.flag} ${d.city}</div><div class="meta">${hm(lt)} · ${d.w}</div></div></div>`;
+    med=`<div class="w wm"><div class="ph" style="background-image:url(${d.img})"></div><div class="tx"><div class="k">Arrivé · ${hm(lt)} sur place</div>
+      <div><div class="big" style="font-size:30px">${d.hello}</div><div class="meta">${d.helloFr}${NAME?", "+NAME:""}</div></div><div class="meta">${d.w}</div></div></div>`;
+    large=`<div class="w wl" style="background-image:url(${d.img})"><div class="k">Bien arrivé${NAME?", "+NAME:""}</div><div class="big" style="font-size:40px">${d.hello}</div><div class="city">${d.helloFr} ${d.flag}</div>
+      <div class="list"><div><span class="ok">🕒</span> Il est ${hm(lt)} sur place</div><div><span class="ok">☁</span> ${d.w}</div><div><span class="ok">→</span> ${d.tip}</div></div>
+      <div class="cta"><span>Mon guide d'arrivée</span><span>→</span></div></div>`;
+    lockC=`<div class="circ">${ring(1)}<b>✓</b><span>arrivé</span></div>`;
+    lockR=`<div class="rect"><span>${d.flag} ${d.city} · ${hm(lt)}</span><b>${d.hello} ${d.w.split(" · ")[0]}</b></div>`;
+  }
+  const apps=n=>Array.from({length:n},()=>'<div class="app"><i></i>&nbsp;</div>').join("");
+  document.getElementById("grid").innerHTML=`<div class="span2" style="grid-row:span 2">${small}</div>${apps(2)}<div class="app ry"><i>${PLANE}</i>Ryanair</div><div class="app"><i></i>&nbsp;</div><div class="span4">${med}</div><div class="span4">${large}</div>`;
+  document.getElementById("lockW").innerHTML=lockC+lockR;
+  const L=document.getElementById("live");
+  if(live){L.classList.add("on");L.innerHTML=`<div class="row"><div class="logo"><i>${PLANE}</i>Ryanair · ${d.fl}</div><div class="st">${live.st}</div></div>
+    <div class="codes"><div><b>${d.from}</b><span>${hm(dep)}</span></div><div style="flex:1;margin:0 12px 10px"><div class="track"><div class="fill" style="width:${live.p*100}%"></div><div class="pl" style="left:${live.p*100}%">${PLANE}</div></div></div><div style="text-align:right"><b>${d.to}</b><span>${hm(loc(arr,d.off))}</span></div></div>
+    <div class="msg">${live.msg}</div>`;}else L.classList.remove("on");
+  [["isl1","islL","islR"],["isl2","islL2","islR2"]].forEach(([a,b,c])=>{const e=document.getElementById(a);e.classList.toggle("live",!!isl);document.getElementById(b).textContent=isl?isl[0]:"";document.getElementById(c).textContent=isl?isl[1]:"";});
+  document.querySelectorAll("#notes div").forEach(n=>n.classList.toggle("on",n.dataset.m===moment));
+}
+function ring(k){k=Math.max(0,Math.min(1,k));const c=2*Math.PI*29;return `<svg class="ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="4"/><circle cx="32" cy="32" r="29" fill="none" stroke="#F1C933" stroke-width="4" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-k)}"/></svg>`;}
+function pills(id,items,cur,set){const el=document.getElementById(id);el.innerHTML=items.map(([k,l])=>`<button data-k="${k}" class="${k===cur?"on":""}">${l}</button>`).join("");
+  el.querySelectorAll("button").forEach(b=>b.onclick=()=>{set(b.dataset.k);el.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));flash();render();});}
+function flash(){const g=[document.getElementById("grid"),document.getElementById("live")];g.forEach(e=>e.classList.add("anim"));clearTimeout(flash.t);flash.t=setTimeout(()=>g.forEach(e=>e.classList.remove("anim")),700);}
+pills("pDest",Object.entries(D).map(([k,v])=>[k,v.flag+" "+v.city]),dest,k=>dest=k);
+pills("pMoment",MOMENTS,moment,k=>{moment=k;mT0=Date.now();});
+document.getElementById("notes").innerHTML=MOMENTS.map(([k])=>`<div data-m="${k}"><b>${NOTES[k][0]}</b>${NOTES[k][1]}</div>`).join("");
+flash();render();
+setInterval(render,1000);
+</script>
+</body>
+</html>
